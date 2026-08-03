@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Бот – Кәсіп пен Болашақ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #d7d2f9, #f1effc);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 10px;
+    }
+    #chat {
+      background: #fff;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+    .bot-box {
+      background-color: #f5f3ff;
+      border-left: 5px solid #7c3aed;
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      animation: fadeIn 0.5s ease;
+    }
+    .user-box {
+      background-color: #eef2ff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      text-align: right;
+      animation: fadeIn 0.5s ease;
+    }
+    button {
+      padding: 10px 18px;
+      margin: 6px 4px;
+      border: none;
+      background-color: #7c3aed;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background-color: #5b21b6;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    a {
+      color: #4c1d95;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="chat">
+    <div class="bot-box">
+      <p><strong>🤖 Бот:</strong> Сәлем! Мен – сенің болашағыңа бағыт беретін <strong>Smart Ботпын</strong>.<br> Алдымен жасыңды таңдашы 👇</p>
+      <button onclick="selectAgeGroup('under13')">🧒 13 жастан төмен</button>
+      <button onclick="selectAgeGroup('13to16')">👦 13–16 жас</button>
+      <button onclick="selectAgeGroup('16to18')">👨 16–18 жас</button>
+      <button onclick="selectAgeGroup('18plus')">🧑‍🎓 18 жастан жоғары</button>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 0;
+    let answers = [];
+    let ageGroup = "";
+
+    const questions = {
+      under13: [
+        "📚 Мектепте саған қандай пәндер ұнайды?",
+        "📘 Қай пән қиындау болып көрінеді?",
+        "🎨 Бос уақытта немен айналысқанды жақсы көресің?",
+        "👶 Сен кім болғың келеді?",
+        "🤔 Мен саған хобби мен қызығушылығыңды табуға көмектесейін бе?"
+      ],
+      "13to16": [
+        "📚 Қай пәндерден жоғары баға аласың?",
+        "📘 Қай пән сені қинайды?",
+        "🎯 Сабақтан тыс уақытта немен айналысасың?",
+        "💼 Болашақта қандай салада жұмыс істегің келеді?",
+        "❓ ҰБТ туралы естідің бе? Ол сен үшін қорқынышты ма?",
+        "🎨 Хоббиің бар ма? Оны болашақ мамандықпен байланыстыра аламыз ба?"
+      ],
+      "16to18": [
+        "🧠 ҰБТ туралы ойлағанда қандай сезімде боласың?",
+        "👨‍👩‍👧 Жақындарыңның қысымын сезесің бе?",
+        "❓ Қиын сұраққа тап болсаң, не істейсің?",
+        "😫 Дайындық барысында шаршайсың ба?",
+        "🎯 ҰБТ өміріңе қаншалықты әсер етеді деп ойлайсың?"
+      ],
+      "18plus": [
+        "📅 Бұрын ҰБТ тапсырдың ба? Нәтижесіне көңілің толды ма?",
+        "🎯 Қазір саған қандай көмек қажет деп ойлайсың?"
+      ]
+    };
+
+    function selectAgeGroup(group) {
+      ageGroup = group;
+      document.getElementById('chat').innerHTML += `
+        <div class="bot-box">
+          <p><strong>🤖 Бот:</strong> Жақсы! Сенің жасың – <strong>${getAgeLabel(group)}</strong>. Енді бірнеше сұраққа жауап беріп көрейік 👇</p>
+        </div>`;
+      askQuestion();
+    }
+
+    function getAgeLabel(group) {
+      return {
+        under13: "13 жастан төмен",
+        "13to16": "13–16 жас",
+        "16to18": "16–18 жас",
+        "18plus": "18 жастан жоғары"
+      }[group];
+    }
+
+    function askQuestion() {
+      const qList = questions[ageGroup];
+      if (currentStep < qList.length) {
+        const q = qList[currentStep];
+        document.getElementById('chat').innerHTML += `
+          <div class="bot-box">
+            <p><strong>🤖 Бот:</strong> ${q}</p>
+            <input type="text" id="answer" placeholder="Жауабыңызды жазыңыз..." />
+            <button onclick="saveAnswer()">Жіберу</button>
+          </div>
+        `;
+      } else {
+        showResult();
+      }
+    }
+
+    function saveAnswer() {
+      const userInput = document.getElementById("answer").value;
+      if (userInput.trim() === "") return;
+      answers.push(userInput);
+      document.getElementById('chat').innerHTML += `<div class="user-box"><strong>👤 Сен:</strong> ${userInput}</div>`;
+      currentStep++;
+      askQuestion();
+    }
+
+    function showResult() {
+      document.getElementById('chat').innerHTML += `
+        <div class="bot-box">
+          <p><strong>🤖 Қорытынды:</strong> Рақмет жауаптарыңа!</p>
+          <p>✅ <em>Саған <strong>${answers[0] || 'кей пәндер'}</strong> ұнайды екен. Бұл – тамаша бастама!</em></p>
+          <p>💡 <em><strong>${answers[3] || 'Мамандық'}</strong> қызықтырады екен. Жарайсың!</em></p>
+          <p>🎁 <strong>Саған арнайы файл:</strong></p>
+          <a href="https://example.com/bonus.pdf" download>📥 PDF жүктеу</a>
+        </div>
+      `;
+    }
+  </script>
+
+</body>
+</html>
